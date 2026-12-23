@@ -1,6 +1,6 @@
 # Roadmap
 
-What shipped in v1.0 and what is deliberately deferred. Anything listed as cut
+What shipped so far and what is deliberately deferred. Anything listed as cut
 is cut honestly: it does not exist in the codebase.
 
 ## Shipped in 1.0
@@ -12,7 +12,15 @@ is cut honestly: it does not exist in the codebase.
 - Transitive impact map for Python and JavaScript/TypeScript.
 - 0-100 score, verdict, `--fail-on` gate, Markdown/JSON/terminal output, CI
   snippet generator, `rules` catalogue command.
-- 107 tests, offline, deterministic; benchmark harness that writes its own table.
+- Tests offline and deterministic; benchmark harness that writes its own table.
+
+## Shipped in 1.1
+
+- `--format html`: one self-contained interactive report (inline CSS and JS,
+  severity tiles double as filters, one text box searches every finding).
+- `--format sarif`: SARIF 2.1.0 log for GitHub code scanning and SARIF viewers,
+  with `error`/`warning`/`note` levels and `security-severity` per rule.
+- Both are pure mappings of the existing `Review` object; no rule changed.
 
 ## Deferred (not shipped, not faked)
 
@@ -31,15 +39,13 @@ is cut honestly: it does not exist in the codebase.
    `trufflehog` already do that better.
 5. **Per-project rule configuration.** There is no `.diff-sentinel.toml` yet.
    Severity overrides and rule disabling are the first thing to add once real
-   users report false positives (tracked as the top issue in the repo).
-6. **SARIF output.** GitHub code scanning wants SARIF; the JSON model already
-   carries everything needed (rule id, severity, location, message), so this is
-   a renderer, not an analyser change.
+   users report false positives.
 
 ## Next
 
 - `.diff-sentinel.toml` with rule severity overrides and path ignores.
-- SARIF renderer so findings appear inline in the GitHub files-changed tab.
-- A Go import resolver, then Rust (`mod` graph), behind the same interface.
 - Golden-file tests for the terminal renderer (a real terminal snapshot, not
   string matching).
+- A Go import resolver, then Rust (`mod` graph), behind the same interface.
+- Per-rule score weights so a project can mark a rule as advisory.
+- Upload the SARIF log from the generated workflow, next to the Markdown comment.

@@ -11,6 +11,8 @@ venv/
 .demo-repo/
 .demo-work/
 benchmarks/out/
+review.json
+.coverage
 *.log
 .DS_Store
 Thumbs.db

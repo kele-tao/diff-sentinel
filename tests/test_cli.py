@@ -39,6 +39,32 @@ def test_review_patch_markdown(capsys):
     assert capsys.readouterr().out.startswith("## diff-sentinel review")
 
 
+def test_review_patch_html_is_an_interactive_report(capsys):
+    code = main(["review", "--patch", str(EXAMPLE_PATCH), "--format", "html"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert out.startswith("<!doctype html>")
+    assert "Do not merge" in out
+    assert out.count('<article class="finding"') == 17
+
+
+def test_review_patch_sarif_is_valid_json(capsys):
+    code = main(["review", "--patch", str(EXAMPLE_PATCH), "--format", "sarif"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["version"] == "2.1.0"
+    assert len(payload["runs"][0]["results"]) == 17
+    assert payload["runs"][0]["results"][0]["ruleId"]
+
+
+def test_html_report_written_to_file(tmp_path, capsys):
+    target = tmp_path / "report.html"
+    code = main(["review", "--patch", str(EXAMPLE_PATCH), "--format", "html", "-o", str(target)])
+    assert code == 0
+    assert target.read_text(encoding="utf-8").startswith("<!doctype html>")
+    assert "wrote" in capsys.readouterr().out
+
+
 def test_review_patch_terminal_is_plain_with_color_never(capsys):
     code = main(["review", "--patch", str(EXAMPLE_PATCH), "--color", "never"])
     assert code == 0
@@ -215,7 +241,7 @@ def test_version_flag(capsys):
     with pytest.raises(SystemExit) as info:
         main(["--version"])
     assert info.value.code == 0
-    assert "diff-sentinel 1.0.0" in capsys.readouterr().out
+    assert "diff-sentinel 1.1.0" in capsys.readouterr().out
 
 
 def test_stdin_patch(monkeypatch, capsys):

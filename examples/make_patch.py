@@ -21,7 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "examples" / "repo"
-WORK = ROOT / ".demo-work"
+# Own scratch directory: examples/branch_review.py keeps a separate one so either
+# script can run in any order without reusing the other's half-built repository.
+WORK = ROOT / ".demo-work" / "patch-repo"
 PATCH_OUT = ROOT / "examples" / "pr.patch"
 AFTER_OUT = ROOT / "examples" / "repo-after"
 

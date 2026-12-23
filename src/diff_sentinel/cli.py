@@ -28,6 +28,7 @@ from .gitutil import (
     run_git,
     staged_diff,
 )
+from .htmlreport import render_html
 from .model import PullRequest, Review, Severity
 from .render import (
     render_ci_snippet,
@@ -39,12 +40,15 @@ from .render import (
 )
 from .review import review_diff
 from .rules import ReviewOptions
+from .sarif import render_sarif
 from .scoring import compute_score, gate_message
 
 PROG = "diff-sentinel"
 EPILOG = """examples:
   diff-sentinel review --base main
   diff-sentinel review --patch pr.patch --format md
+  diff-sentinel review --patch pr.patch --format html -o report.html
+  diff-sentinel review --patch pr.patch --format sarif -o diff-sentinel.sarif
   diff-sentinel score --base origin/main --fail-on high
   diff-sentinel review --patch pr.patch --emit-ci > .github/workflows/review.yml
 """
@@ -77,9 +81,10 @@ def build_parser() -> argparse.ArgumentParser:
     add_review_flags(review)
     review.add_argument(
         "--format",
-        choices=("terminal", "md", "json"),
+        choices=("terminal", "md", "json", "html", "sarif"),
         default="terminal",
-        help="output format (default: terminal)",
+        help="output format: terminal card, md (PR comment), json, html (interactive "
+        "self-contained report) or sarif (code scanning); default: terminal",
     )
     review.add_argument(
         "--fail-on",
@@ -365,6 +370,10 @@ def cmd_review(args: argparse.Namespace) -> int:
         text = render_json(review)
     elif args.format == "md":
         text = render_markdown(review)
+    elif args.format == "html":
+        text = render_html(review)
+    elif args.format == "sarif":
+        text = render_sarif(review)
     else:
         text = render_terminal(
             review, color=color_enabled(args.color), limit=args.limit

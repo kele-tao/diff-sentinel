@@ -1,0 +1,608 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "diff-sentinel",
+          "version": "1.1.0",
+          "informationUri": "https://github.com/kele-tao/diff-sentinel",
+          "rules": [
+            {
+              "id": "migration-hazard",
+              "name": "migration-hazard",
+              "shortDescription": {
+                "text": "DROP COLUMN, DROP TABLE, TRUNCATE, NOT NULL without default, rename, lock"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "risk-area",
+              "name": "risk-area",
+              "shortDescription": {
+                "text": "marks changes in payments, auth, migrations, SQL, infra and config"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "secret",
+              "name": "secret",
+              "shortDescription": {
+                "text": "AWS keys, private keys, provider tokens, credential URLs, hardcoded passwords"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "typosquat",
+              "name": "typosquat",
+              "shortDescription": {
+                "text": "a new dependency name is one edit away from a popular package"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "severity": "high",
+                "security-severity": "7.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "migration-no-transaction",
+              "name": "migration-no-transaction",
+              "shortDescription": {
+                "text": "DDL added to a migration without BEGIN/COMMIT"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "medium",
+                "security-severity": "5.0",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "missing-tests-untargeted",
+              "name": "missing-tests-untargeted",
+              "shortDescription": {
+                "text": "tests changed but none reference the changed module or function"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "medium",
+                "security-severity": "5.0",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "unpinned-dependency",
+              "name": "unpinned-dependency",
+              "shortDescription": {
+                "text": "a dependency was added without a version bound"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "medium",
+                "security-severity": "5.0",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "unrelated-change",
+              "name": "unrelated-change",
+              "shortDescription": {
+                "text": "changes spread over four or more unrelated modules"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "severity": "medium",
+                "security-severity": "5.0",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "debug-leftover",
+              "name": "debug-leftover",
+              "shortDescription": {
+                "text": "print, console.log, breakpoint, pdb or debugger left in the diff"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "low",
+                "security-severity": "2.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            },
+            {
+              "id": "new-dependency",
+              "name": "new-dependency",
+              "shortDescription": {
+                "text": "a dependency was added; reports the licence guess and whether it is known"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "severity": "low",
+                "security-severity": "2.5",
+                "tags": [
+                  "review"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "migration-hazard",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "DROP COLUMN destroys data. Ship a two step migration: stop writing the column, deploy that, then drop it in a later release after a verified backup."
+          },
+          "properties": {
+            "severity": "critical",
+            "evidence": "op.execute(\"ALTER TABLE users DROP COLUMN legacy_email\")",
+            "fix": "Ship a two step migration: stop writing the column, deploy that, then drop it in a later release after a verified backup."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "migrations/versions/0007_drop_legacy.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "risk-area",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "authentication code changed. Get a domain owner to review this file before merge."
+          },
+          "properties": {
+            "severity": "critical",
+            "evidence": "# Added by the bad PR: persists the token on the user row.",
+            "fix": "Get a domain owner to review this file before merge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/auth/session.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "risk-area",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "payments code changed. Get a domain owner to review this file before merge."
+          },
+          "properties": {
+            "severity": "critical",
+            "evidence": "\"\"\"Charge the order and return the gateway result.",
+            "fix": "Get a domain owner to review this file before merge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/billing/charge.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "secret",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "GitHub token committed. Revoke and rotate the credential now, then load the replacement from an environment variable or secret manager. Rewriting history is not enough once it is pushed."
+          },
+          "properties": {
+            "severity": "critical",
+            "evidence": "ghp_4f...01",
+            "fix": "Revoke and rotate the credential now, then load the replacement from an environment variable or secret manager. Rewriting history is not enough once it is pushed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/auth/session.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "migration-hazard",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "NOT NULL column added without a default. Add the column as nullable, backfill it in batches, then set NOT NULL in a second migration. On MySQL the single step also rewrites the table under a lock."
+          },
+          "properties": {
+            "severity": "high",
+            "evidence": "op.execute(\"ALTER TABLE orders ADD COLUMN risk_score INTEGER NOT NULL\")",
+            "fix": "Add the column as nullable, backfill it in batches, then set NOT NULL in a second migration. On MySQL the single step also rewrites the table under a lock."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "migrations/versions/0007_drop_legacy.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "migration-hazard",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "UPDATE without WHERE. Add a WHERE clause, or run it inside a transaction and verify the affected row count before committing."
+          },
+          "properties": {
+            "severity": "high",
+            "evidence": "op.execute(\"UPDATE orders SET risk_score = 0\")",
+            "fix": "Add a WHERE clause, or run it inside a transaction and verify the affected row count before committing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "migrations/versions/0007_drop_legacy.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "risk-area",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "database schema code changed. Get a domain owner to review this file before merge."
+          },
+          "properties": {
+            "severity": "high",
+            "evidence": "\"\"\"Drop the legacy email column and add a risk score.\"\"\"",
+            "fix": "Get a domain owner to review this file before merge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "migrations/versions/0007_drop_legacy.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "typosquat",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "dependency looks like a typo of requests. Confirm the exact package name on the registry before merging; typosquats ship install scripts that exfiltrate credentials."
+          },
+          "properties": {
+            "severity": "high",
+            "evidence": "reqeusts==2.31.0",
+            "fix": "Confirm the exact package name on the registry before merging; typosquats ship install scripts that exfiltrate credentials."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "migration-no-transaction",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "DDL without an explicit transaction. Wrap the DDL in BEGIN; ... COMMIT; (or the framework's atomic block) so a failure halfway cannot leave a half-migrated schema."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "\"\"\"Drop the legacy email column and add a risk score.\"\"\"",
+            "fix": "Wrap the DDL in BEGIN; ... COMMIT; (or the framework's atomic block) so a failure halfway cannot leave a half-migrated schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "migrations/versions/0007_drop_legacy.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "missing-tests-untargeted",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "test changes do not mention the changed code. Point the new test at impersonate: import the module under test and assert the new branch."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "impersonate",
+            "fix": "Point the new test at impersonate: import the module under test and assert the new branch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/auth/session.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "missing-tests-untargeted",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "test changes do not mention the changed code. Point the new test at charge: import the module under test and assert the new branch."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "charge",
+            "fix": "Point the new test at charge: import the module under test and assert the new branch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/billing/charge.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "risk-area",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "dependency manifest code changed. Get a domain owner to review this file before merge."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "reqeusts==2.31.0",
+            "fix": "Get a domain owner to review this file before merge."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "unpinned-dependency",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "dependency added without a version bound. Pin it (==x.y.z) or bound it (>=x.y,<x+1) so CI resolves the same version you tested."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "stripe",
+            "fix": "Pin it (==x.y.z) or bound it (>=x.y,<x+1) so CI resolves the same version you tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "unrelated-change",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "changes span 5 unrelated modules. Split the diff by module, or list every touched area in the PR description so the reviewer knows the blast radius."
+          },
+          "properties": {
+            "severity": "medium",
+            "evidence": "(root), app, app/auth, app/billing, migrations/versions",
+            "fix": "Split the diff by module, or list every touched area in the PR description so the reviewer knows the blast radius."
+          }
+        },
+        {
+          "ruleId": "debug-leftover",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "debug print left in the diff. Remove it, or replace it with a structured log call behind the project's logging configuration."
+          },
+          "properties": {
+            "severity": "low",
+            "evidence": "print(\"refreshed with the shared token for\", user[\"id\"])",
+            "fix": "Remove it, or replace it with a structured log call behind the project's logging configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/auth/session.py"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "debug-leftover",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "debug print left in the diff. Remove it, or replace it with a structured log call behind the project's logging configuration."
+          },
+          "properties": {
+            "severity": "low",
+            "evidence": "print(\"parked order for manual review:\", order[\"id\"])",
+            "fix": "Remove it, or replace it with a structured log call behind the project's logging configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/billing/charge.py"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "new-dependency",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "new dependency: stripe. Confirm the licence is compatible and the package is actively maintained before adding it to the tree."
+          },
+          "properties": {
+            "severity": "low",
+            "evidence": "stripe",
+            "fix": "Confirm the licence is compatible and the package is actively maintained before adding it to the tree."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "target": "pr.patch",
+        "mode": "patch",
+        "score": 0,
+        "verdict": "Do not merge - critical problems present."
+      }
+    }
+  ]
+}

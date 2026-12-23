@@ -16,7 +16,7 @@ from .review import compute_impact, review_diff, review_patch
 from .rules import ReviewOptions, run_rules
 from .scoring import compute_score, verdict_for
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
     "Diff",
     "FileDiff",

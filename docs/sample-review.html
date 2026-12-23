@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>diff-sentinel report - pr.patch</title><style>
+:root{--bg:#0b0f17;--panel:#111827;--panel2:#0d1420;--line:#1f2937;--line2:#2a3648;
+--text:#e5e7eb;--muted:#8b9bb4;--accent:#22d3ee;--ok:#4ade80;color-scheme:dark}
+@media (prefers-color-scheme: light){:root{--bg:#eef2f8;--panel:#ffffff;--panel2:#f6f8fc;
+--line:#dfe6f0;--line2:#cdd8e8;--text:#0f172a;--muted:#5b6b82;--ok:#16a34a;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1100px 520px at 12% -12%,rgba(34,211,238,.10),transparent 60%),
+var(--bg);color:var(--text);
+font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace}
+.page{max-width:1080px;margin:0 auto;padding:26px 24px 36px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:.2px}
+.brand .mark{color:var(--accent);font-size:13px}
+.brand .ver{color:var(--muted);font-weight:500;font-size:12px;border:1px solid var(--line2);
+border-radius:999px;padding:1px 8px}
+.target{color:var(--muted);font-size:13px}
+.target strong{color:var(--text);font-weight:600}
+.hero{display:flex;gap:22px;align-items:center;background:linear-gradient(180deg,var(--panel),var(--panel2));
+border:1px solid var(--line);border-radius:18px;padding:18px 22px}
+.ring{flex:0 0 auto}
+.ring .score{font-size:34px;font-weight:800;fill:var(--text)}
+.ring .sub{font-size:9px;font-weight:700;fill:var(--muted);letter-spacing:.14em}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--muted)}
+.verdict{font-size:24px;font-weight:750;letter-spacing:-.01em;margin:4px 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:3px 11px;
+font-size:12px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:650}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{appearance:none;cursor:pointer;text-align:left;background:var(--panel);color:var(--text);
+border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:12px;padding:9px 12px;
+transition:transform .15s,box-shadow .15s;font:inherit}
+.tile:hover{transform:translateY(-1px)}
+.tile[aria-pressed="true"]{box-shadow:0 0 0 1px var(--tone) inset;border-color:var(--tone)}
+.tile.zero{opacity:.5}
+.tile .n{display:block;font-size:22px;font-weight:800;line-height:1.15}
+.tile .l{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;margin:16px 0 10px;flex-wrap:wrap}
+#q{flex:1 1 260px;min-width:220px;background:var(--panel);border:1px solid var(--line2);
+color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px}
+#q:focus{outline:2px solid rgba(34,211,238,.35);outline-offset:1px;border-color:var(--accent)}
+.reset{cursor:pointer;background:var(--panel);border:1px solid var(--line2);color:var(--muted);
+border-radius:10px;padding:9px 14px;font:inherit;font-size:13px}
+.reset:hover{color:var(--text)}
+.tools .count{color:var(--muted);font-size:12px;margin-left:auto}
+.findings{display:flex;flex-direction:column;gap:10px}
+.finding{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+overflow:hidden}
+.finding[hidden]{display:none}
+.finding .pub{flex:0 0 4px;width:4px;background:var(--tone)}
+.finding .inner{flex:1;min-width:0;padding:12px 16px 13px}
+.fhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fnum{min-width:20px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.pill{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#0b0f17;background:var(--tone);
+border-radius:5px;padding:2px 7px}
+.fhead h3{margin:0;font-size:14.5px;font-weight:650;letter-spacing:-.005em}
+.fmeta{display:flex;gap:10px;align-items:center;margin:6px 0 0;flex-wrap:wrap;font-size:12.5px}
+.loc{color:var(--accent)}
+.rule{color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;
+font-size:11.5px}
+.evidence{margin:9px 0 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+padding:8px 11px;font-size:12.5px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.evidence .caret{color:var(--tone);font-weight:700;margin-right:8px}
+.fix{display:flex;gap:9px;align-items:baseline;margin-top:8px;font-size:12.5px;
+color:var(--muted)}
+.fix .tag{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--ok);
+border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.08);border-radius:5px;
+padding:1px 6px}
+.clean{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.35);color:var(--ok);
+border-radius:12px;padding:16px 18px;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:22px;border:1px dashed var(--line2);
+border-radius:12px}
+.panel{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+padding:16px 18px}
+.panel h2{margin:0;font-size:14px;font-weight:700}
+.panel .sub{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.impRow{display:grid;grid-template-columns:minmax(140px,1fr) minmax(80px,1.4fr) auto;gap:4px 12px;
+align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.impPath{color:var(--accent)}
+.bar{height:7px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;
+background:linear-gradient(90deg,#22d3ee,#818cf8)}
+.impCount{color:var(--muted);font-size:12px;white-space:nowrap}
+.impDeps{grid-column:1/-1;color:var(--muted);font-size:11.5px}
+.notes{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+footer{margin-top:22px;color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;
+gap:12px;flex-wrap:wrap}
+@media (max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}
+.hero{flex-direction:column;align-items:flex-start}}
+</style></head><body><main class="page"><header class="top"><div class="brand"><span class="mark">&#9670;</span>diff-sentinel<span class="ver">v1.1.0</span></div><div class="target">patch review of <strong>pr.patch</strong></div></header><section class="hero"><svg class="ring" viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Review readiness score 0 out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="10"/><text class="score" x="60" y="64" text-anchor="middle">0</text><text class="sub" x="60" y="82" text-anchor="middle">OUT OF 100</text></svg><div class="heroText"><div class="eyebrow">REVIEW READINESS</div><div class="verdict">Do not merge - critical problems present.</div><div class="chips"><span class="chip"><b>7</b> files</span><span class="chip"><b>+55</b> added</span><span class="chip"><b>-3</b> removed</span><span class="chip"><b>17</b> findings</span></div></div></section><section class="tiles" aria-label="Filter findings by severity"><button type="button" class="tile" data-filter="critical" aria-pressed="false" style="--tone:#f43f5e"><span class="n">4</span><span class="l">CRITICAL</span></button>
+<button type="button" class="tile" data-filter="high" aria-pressed="false" style="--tone:#fb923c"><span class="n">4</span><span class="l">HIGH</span></button>
+<button type="button" class="tile" data-filter="medium" aria-pressed="false" style="--tone:#facc15"><span class="n">6</span><span class="l">MEDIUM</span></button>
+<button type="button" class="tile" data-filter="low" aria-pressed="false" style="--tone:#38bdf8"><span class="n">3</span><span class="l">LOW</span></button>
+<button type="button" class="tile zero" data-filter="info" aria-pressed="false" style="--tone:#94a3b8"><span class="n">0</span><span class="l">INFO</span></button></section><section class="tools"><input id="q" type="search" autocomplete="off" placeholder="Filter findings by rule, path, evidence or fix..." aria-label="Filter findings"><button type="button" class="reset" id="reset">Reset</button><span class="count" id="count">Showing 17 of 17</span></section><section class="findings" id="findings"><article class="finding" data-sev="critical" data-search="critical migration-hazard drop column destroys data migrations/versions/0007_drop_legacy.py migrations/versions/0007_drop_legacy.py:7 op.execute(&quot;alter table users drop column legacy_email&quot;) ship a two step migration: stop writing the column, deploy that, then drop it in a later release after a verified backup." style="--tone:#f43f5e"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">01</span><span class="pill">CRITICAL</span><h3>DROP COLUMN destroys data</h3></div><div class="fmeta"><code class="loc">migrations/versions/0007_drop_legacy.py:7</code><span class="rule">migration-hazard</span></div><pre class="evidence"><span class="caret">&#8250;</span>op.execute(&quot;ALTER TABLE users DROP COLUMN legacy_email&quot;)</pre><div class="fix"><span class="tag">FIX</span><span>Ship a two step migration: stop writing the column, deploy that, then drop it in a later release after a verified backup.</span></div></div></article>
+<article class="finding" data-sev="critical" data-search="critical risk-area authentication code changed app/auth/session.py app/auth/session.py:5 # added by the bad pr: persists the token on the user row. get a domain owner to review this file before merge." style="--tone:#f43f5e"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">02</span><span class="pill">CRITICAL</span><h3>authentication code changed</h3></div><div class="fmeta"><code class="loc">app/auth/session.py:5</code><span class="rule">risk-area</span></div><pre class="evidence"><span class="caret">&#8250;</span># Added by the bad PR: persists the token on the user row.</pre><div class="fix"><span class="tag">FIX</span><span>Get a domain owner to review this file before merge.</span></div></div></article>
+<article class="finding" data-sev="critical" data-search="critical risk-area payments code changed app/billing/charge.py app/billing/charge.py:7 &quot;&quot;&quot;charge the order and return the gateway result. get a domain owner to review this file before merge." style="--tone:#f43f5e"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">03</span><span class="pill">CRITICAL</span><h3>payments code changed</h3></div><div class="fmeta"><code class="loc">app/billing/charge.py:7</code><span class="rule">risk-area</span></div><pre class="evidence"><span class="caret">&#8250;</span>&quot;&quot;&quot;Charge the order and return the gateway result.</pre><div class="fix"><span class="tag">FIX</span><span>Get a domain owner to review this file before merge.</span></div></div></article>
+<article class="finding" data-sev="critical" data-search="critical secret github token committed app/auth/session.py app/auth/session.py:6 ghp_4f...01 revoke and rotate the credential now, then load the replacement from an environment variable or secret manager. rewriting history is not enough once it is pushed." style="--tone:#f43f5e"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">04</span><span class="pill">CRITICAL</span><h3>GitHub token committed</h3></div><div class="fmeta"><code class="loc">app/auth/session.py:6</code><span class="rule">secret</span></div><pre class="evidence"><span class="caret">&#8250;</span>ghp_4f...01</pre><div class="fix"><span class="tag">FIX</span><span>Revoke and rotate the credential now, then load the replacement from an environment variable or secret manager. Rewriting history is not enough once it is pushed.</span></div></div></article>
+<article class="finding" data-sev="high" data-search="high migration-hazard not null column added without a default migrations/versions/0007_drop_legacy.py migrations/versions/0007_drop_legacy.py:8 op.execute(&quot;alter table orders add column risk_score integer not null&quot;) add the column as nullable, backfill it in batches, then set not null in a second migration. on mysql the single step also rewrites the table under a lock." style="--tone:#fb923c"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">05</span><span class="pill">HIGH</span><h3>NOT NULL column added without a default</h3></div><div class="fmeta"><code class="loc">migrations/versions/0007_drop_legacy.py:8</code><span class="rule">migration-hazard</span></div><pre class="evidence"><span class="caret">&#8250;</span>op.execute(&quot;ALTER TABLE orders ADD COLUMN risk_score INTEGER NOT NULL&quot;)</pre><div class="fix"><span class="tag">FIX</span><span>Add the column as nullable, backfill it in batches, then set NOT NULL in a second migration. On MySQL the single step also rewrites the table under a lock.</span></div></div></article>
+<article class="finding" data-sev="high" data-search="high migration-hazard update without where migrations/versions/0007_drop_legacy.py migrations/versions/0007_drop_legacy.py:9 op.execute(&quot;update orders set risk_score = 0&quot;) add a where clause, or run it inside a transaction and verify the affected row count before committing." style="--tone:#fb923c"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">06</span><span class="pill">HIGH</span><h3>UPDATE without WHERE</h3></div><div class="fmeta"><code class="loc">migrations/versions/0007_drop_legacy.py:9</code><span class="rule">migration-hazard</span></div><pre class="evidence"><span class="caret">&#8250;</span>op.execute(&quot;UPDATE orders SET risk_score = 0&quot;)</pre><div class="fix"><span class="tag">FIX</span><span>Add a WHERE clause, or run it inside a transaction and verify the affected row count before committing.</span></div></div></article>
+<article class="finding" data-sev="high" data-search="high risk-area database schema code changed migrations/versions/0007_drop_legacy.py migrations/versions/0007_drop_legacy.py:1 &quot;&quot;&quot;drop the legacy email column and add a risk score.&quot;&quot;&quot; get a domain owner to review this file before merge." style="--tone:#fb923c"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">07</span><span class="pill">HIGH</span><h3>database schema code changed</h3></div><div class="fmeta"><code class="loc">migrations/versions/0007_drop_legacy.py:1</code><span class="rule">risk-area</span></div><pre class="evidence"><span class="caret">&#8250;</span>&quot;&quot;&quot;Drop the legacy email column and add a risk score.&quot;&quot;&quot;</pre><div class="fix"><span class="tag">FIX</span><span>Get a domain owner to review this file before merge.</span></div></div></article>
+<article class="finding" data-sev="high" data-search="high typosquat dependency looks like a typo of requests requirements.txt requirements.txt:2 reqeusts==2.31.0 confirm the exact package name on the registry before merging; typosquats ship install scripts that exfiltrate credentials." style="--tone:#fb923c"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">08</span><span class="pill">HIGH</span><h3>dependency looks like a typo of requests</h3></div><div class="fmeta"><code class="loc">requirements.txt:2</code><span class="rule">typosquat</span></div><pre class="evidence"><span class="caret">&#8250;</span>reqeusts==2.31.0</pre><div class="fix"><span class="tag">FIX</span><span>Confirm the exact package name on the registry before merging; typosquats ship install scripts that exfiltrate credentials.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium migration-no-transaction ddl without an explicit transaction migrations/versions/0007_drop_legacy.py migrations/versions/0007_drop_legacy.py:1 &quot;&quot;&quot;drop the legacy email column and add a risk score.&quot;&quot;&quot; wrap the ddl in begin; ... commit; (or the framework&#x27;s atomic block) so a failure halfway cannot leave a half-migrated schema." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">09</span><span class="pill">MEDIUM</span><h3>DDL without an explicit transaction</h3></div><div class="fmeta"><code class="loc">migrations/versions/0007_drop_legacy.py:1</code><span class="rule">migration-no-transaction</span></div><pre class="evidence"><span class="caret">&#8250;</span>&quot;&quot;&quot;Drop the legacy email column and add a risk score.&quot;&quot;&quot;</pre><div class="fix"><span class="tag">FIX</span><span>Wrap the DDL in BEGIN; ... COMMIT; (or the framework&#x27;s atomic block) so a failure halfway cannot leave a half-migrated schema.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium missing-tests-untargeted test changes do not mention the changed code app/auth/session.py app/auth/session.py:5 impersonate point the new test at impersonate: import the module under test and assert the new branch." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">10</span><span class="pill">MEDIUM</span><h3>test changes do not mention the changed code</h3></div><div class="fmeta"><code class="loc">app/auth/session.py:5</code><span class="rule">missing-tests-untargeted</span></div><pre class="evidence"><span class="caret">&#8250;</span>impersonate</pre><div class="fix"><span class="tag">FIX</span><span>Point the new test at impersonate: import the module under test and assert the new branch.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium missing-tests-untargeted test changes do not mention the changed code app/billing/charge.py app/billing/charge.py:7 charge point the new test at charge: import the module under test and assert the new branch." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">11</span><span class="pill">MEDIUM</span><h3>test changes do not mention the changed code</h3></div><div class="fmeta"><code class="loc">app/billing/charge.py:7</code><span class="rule">missing-tests-untargeted</span></div><pre class="evidence"><span class="caret">&#8250;</span>charge</pre><div class="fix"><span class="tag">FIX</span><span>Point the new test at charge: import the module under test and assert the new branch.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium risk-area dependency manifest code changed requirements.txt requirements.txt:2 reqeusts==2.31.0 get a domain owner to review this file before merge." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">12</span><span class="pill">MEDIUM</span><h3>dependency manifest code changed</h3></div><div class="fmeta"><code class="loc">requirements.txt:2</code><span class="rule">risk-area</span></div><pre class="evidence"><span class="caret">&#8250;</span>reqeusts==2.31.0</pre><div class="fix"><span class="tag">FIX</span><span>Get a domain owner to review this file before merge.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium unpinned-dependency dependency added without a version bound requirements.txt requirements.txt:3 stripe pin it (==x.y.z) or bound it (&gt;=x.y,&lt;x+1) so ci resolves the same version you tested." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">13</span><span class="pill">MEDIUM</span><h3>dependency added without a version bound</h3></div><div class="fmeta"><code class="loc">requirements.txt:3</code><span class="rule">unpinned-dependency</span></div><pre class="evidence"><span class="caret">&#8250;</span>stripe</pre><div class="fix"><span class="tag">FIX</span><span>Pin it (==x.y.z) or bound it (&gt;=x.y,&lt;x+1) so CI resolves the same version you tested.</span></div></div></article>
+<article class="finding" data-sev="medium" data-search="medium unrelated-change changes span 5 unrelated modules (diff) (root), app, app/auth, app/billing, migrations/versions split the diff by module, or list every touched area in the pr description so the reviewer knows the blast radius." style="--tone:#facc15"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">14</span><span class="pill">MEDIUM</span><h3>changes span 5 unrelated modules</h3></div><div class="fmeta"><code class="loc">(diff)</code><span class="rule">unrelated-change</span></div><pre class="evidence"><span class="caret">&#8250;</span>(root), app, app/auth, app/billing, migrations/versions</pre><div class="fix"><span class="tag">FIX</span><span>Split the diff by module, or list every touched area in the PR description so the reviewer knows the blast radius.</span></div></div></article>
+<article class="finding" data-sev="low" data-search="low debug-leftover debug print left in the diff app/auth/session.py app/auth/session.py:17 print(&quot;refreshed with the shared token for&quot;, user[&quot;id&quot;]) remove it, or replace it with a structured log call behind the project&#x27;s logging configuration." style="--tone:#38bdf8"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">15</span><span class="pill">LOW</span><h3>debug print left in the diff</h3></div><div class="fmeta"><code class="loc">app/auth/session.py:17</code><span class="rule">debug-leftover</span></div><pre class="evidence"><span class="caret">&#8250;</span>print(&quot;refreshed with the shared token for&quot;, user[&quot;id&quot;])</pre><div class="fix"><span class="tag">FIX</span><span>Remove it, or replace it with a structured log call behind the project&#x27;s logging configuration.</span></div></div></article>
+<article class="finding" data-sev="low" data-search="low debug-leftover debug print left in the diff app/billing/charge.py app/billing/charge.py:18 print(&quot;parked order for manual review:&quot;, order[&quot;id&quot;]) remove it, or replace it with a structured log call behind the project&#x27;s logging configuration." style="--tone:#38bdf8"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">16</span><span class="pill">LOW</span><h3>debug print left in the diff</h3></div><div class="fmeta"><code class="loc">app/billing/charge.py:18</code><span class="rule">debug-leftover</span></div><pre class="evidence"><span class="caret">&#8250;</span>print(&quot;parked order for manual review:&quot;, order[&quot;id&quot;])</pre><div class="fix"><span class="tag">FIX</span><span>Remove it, or replace it with a structured log call behind the project&#x27;s logging configuration.</span></div></div></article>
+<article class="finding" data-sev="low" data-search="low new-dependency new dependency: stripe requirements.txt requirements.txt:3 stripe confirm the licence is compatible and the package is actively maintained before adding it to the tree." style="--tone:#38bdf8"><span class="pub"></span><div class="inner"><div class="fhead"><span class="fnum">17</span><span class="pill">LOW</span><h3>new dependency: stripe</h3></div><div class="fmeta"><code class="loc">requirements.txt:3</code><span class="rule">new-dependency</span></div><pre class="evidence"><span class="caret">&#8250;</span>stripe</pre><div class="fix"><span class="tag">FIX</span><span>Confirm the licence is compatible and the package is actively maintained before adding it to the tree.</span></div></div></article>
+<div class="empty" id="none" hidden>No finding matches the current filter.</div></section><footer><span>diff-sentinel v1.1.0 - static review, no LLM, no network. Score: 100 minus a fixed penalty per finding, plus a small bonus for changed test files.</span><span>Rule counts: 4 critical / 4 high / 6 medium / 3 low / 0 info</span></footer></main><script>
+(function(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.finding'));
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+  var input = document.getElementById('q');
+  var count = document.getElementById('count');
+  var none = document.getElementById('none');
+  var reset = document.getElementById('reset');
+  var active = 'all';
+  function apply(){
+    var term = ((input && input.value) || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(card){
+      var sev = card.getAttribute('data-sev');
+      var hay = card.getAttribute('data-search') || '';
+      var hit = (active === 'all' || sev === active) && (term === '' || hay.indexOf(term) !== -1);
+      if (hit) { card.removeAttribute('hidden'); shown++; }
+      else { card.setAttribute('hidden', ''); }
+    });
+    if (count) { count.textContent = 'Showing ' + shown + ' of ' + cards.length; }
+    if (none) {
+      if (shown === 0 && cards.length) { none.removeAttribute('hidden'); }
+      else { none.setAttribute('hidden', ''); }
+    }
+  }
+  tiles.forEach(function(tile){
+    tile.addEventListener('click', function(){
+      var sev = tile.getAttribute('data-filter');
+      active = active === sev ? 'all' : sev;
+      tiles.forEach(function(other){
+        other.setAttribute('aria-pressed',
+          other.getAttribute('data-filter') === active ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  if (input) { input.addEventListener('input', apply); }
+  if (reset) {
+    reset.addEventListener('click', function(){
+      active = 'all';
+      tiles.forEach(function(other){ other.setAttribute('aria-pressed', 'false'); });
+      if (input) { input.value = ''; }
+      apply();
+    });
+  }
+})();
+</script></body></html>

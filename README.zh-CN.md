@@ -7,11 +7,11 @@
 [![ci](https://github.com/kele-tao/diff-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/kele-tao/diff-sentinel/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-112%20passing-brightgreen)
-![coverage](https://img.shields.io/badge/coverage-88%25-brightgreen)
+![tests](https://img.shields.io/badge/tests-139%20passing-brightgreen)
+![coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 
-![diff-sentinel 正在审查一个包含七个文件的 pull request](docs/screenshot.png)
+![diff-sentinel 在七个文件的示例补丁上生成的交互式 HTML 报告](docs/screenshot.png)
 
 ## 问题
 
@@ -22,7 +22,7 @@
 互联网的模型，它们需要的是一份永远不会累、每次 push 都在 CI 里跑、并且能指到
 具体行号的检查清单。
 
-diff-sentinel 就是这份清单：19 条规则、10 个分析器、112 个测试，不联网、不用
+diff-sentinel 就是这份清单：19 条规则、10 个分析器、139 个测试，不联网、不用
 token、不需要训练数据，给出一个可以直接拿来卡流水线的确定性分数。
 
 ## 它能做什么
@@ -53,7 +53,9 @@ token、不需要训练数据，给出一个可以直接拿来卡流水线的确
 - **给出 0-100 的评审就绪分**，附一行结论，并在超过你选定的严重度时以非零码
   退出（`--fail-on high`），让 CI 可以拦下合并。
 - **输出评审需要的产物：** 终端卡片、给 PR 评论用的 Markdown、给工具链用的
-  JSON，以及一个可以直接提交的 GitHub Actions workflow。
+  JSON、一份交互式 HTML 报告（严重度磁贴本身就是筛选器，一个输入框搜全部
+  finding）、一份给代码扫描用的 SARIF 2.1.0 日志，以及一个可以直接提交的
+  GitHub Actions workflow。
 
 ## 安装
 
@@ -122,6 +124,8 @@ $ diff-sentinel review --patch examples/pr.patch
   VERDICT  do not merge: 4 critical finding(s)
 ```
 
+![终端里的 diff-sentinel review --patch](docs/terminal-card.png)
+
 ### 它在那份 diff 里抓到了什么
 
 `examples/pr.patch` 是一份真实的 `git diff`（由 `examples/make_patch.py`
@@ -142,7 +146,9 @@ $ diff-sentinel review --patch examples/pr.patch
 依赖，以及五个互不相关的模块同时改动。
 
 完整报告（全部 17 条 finding）见 [docs/sample-review.md](docs/sample-review.md)；
-机器可读版本见 [docs/sample-review.json](docs/sample-review.json)。
+机器可读版本见 [docs/sample-review.json](docs/sample-review.json)，交互式报告见
+[docs/sample-review.html](docs/sample-review.html)，代码扫描日志见
+[docs/sample-review.sarif](docs/sample-review.sarif)。
 
 ### 2. 审查一个分支，并查看变更影响图
 
@@ -192,12 +198,47 @@ $ echo $?
 diff-sentinel review --patch pr.patch --emit-ci > .github/workflows/diff-sentinel.yml
 ```
 
+### 4. 分享一份交互式 HTML 报告
+
+`--format html` 写出一个自包含的文件：内联 CSS、内联原生 JS、没有外部字体、没有
+网络请求。它离线可打开、可以直接当 CI 产物上传；又因为渲染的是同一个 `Review`
+对象，里面的数字和其他格式永远一致。
+
+```console
+$ diff-sentinel review --patch examples/pr.patch --format html -o report.html
+wrote report.html (26059 bytes)
+```
+
+顶部的严重度磁贴就是筛选器：点 `CRITICAL`，列表就只剩四条 critical finding，再点
+一次取消。旁边的输入框按 rule id、路径、行号、evidence 和 fix 文本搜索全部
+finding，右边的计数一直在显示“当前显示多少 / 总共多少”。整个页面脚本只有 45 行
+原生 JavaScript，没有框架也没有 CDN。示例补丁的报告已经提交在
+[docs/sample-review.html](docs/sample-review.html)，不安装也能先打开看。
+
+### 5. 接入 GitHub code scanning（SARIF）
+
+```console
+$ diff-sentinel review --patch examples/pr.patch --format sarif -o diff-sentinel.sarif
+wrote diff-sentinel.sarif (21015 bytes)
+```
+
+这是一份 SARIF 2.1.0 日志：每条 finding 一个 `result`，每条真正命中的规则一个
+`reportingDescriptor`，`ruleIndex` 精确指回对应的描述符。严重度映射为 `error`
+（critical、high）、`warning`（medium）和 `note`（low、info）；每条规则还带
+`properties["security-severity"]`（9.5 / 7.5 / 5.0 / 2.5 / 0.0），这样 GitHub
+安全页签的排序和门禁一致。没有具体文件的规则（例如 diff 整体体积规则）输出时不带
+`locations`。这份日志能通过已发布的 SARIF 2.1.0 JSON schema 校验，用
+`github/codeql-action/upload-sarif` 上传即可；示例补丁的日志见
+[docs/sample-review.sarif](docs/sample-review.sarif)。
+
 ### 其他值得保留的 flag
 
 | flag | 用途 |
 | --- | --- |
 | `--format md` | 把评审结果粘进 PR 评论；有表格，没有 ANSI |
 | `--format json` | 给仪表盘和门禁用的稳定 schema |
+| `--format html` | 一份自包含的交互式报告：严重度磁贴筛选 + 文本筛选，不联网 |
+| `--format sarif` | 给 GitHub code scanning 和 SARIF 查看器用的 SARIF 2.1.0 |
 | `--limit N` | 在终端卡片里只打印前 N 条 finding |
 | `--ignore PREFIX` | 跳过 vendored 或生成出来的路径（可重复） |
 | `--max-files N` | 拒绝审查超出人类可审规模的 diff |
@@ -219,7 +260,7 @@ flowchart LR
     E --> F[compute_impact: reverse BFS]
     D --> G[scoring: 100 - penalties + test bonus]
     F --> G
-    G --> H[render: terminal / markdown / json]
+    G --> H[render: terminal / markdown / json / html / sarif]
     G --> I{--fail-on?}
     I -->|hit| J[exit 1]
     I -->|miss| K[exit 0]
@@ -254,10 +295,10 @@ monorepo 上依然够快。代价是规则看不到 hunk 之外的上下文；�
 finding 说的是“看看这里”，而不是假装证明了一个 bug。
 
 **2. finding 是结构化数据，不是拼好的字符串。** 一个 `Finding` 以字段的形式
-携带 rule id、severity、path、line、evidence、fix 和 detail。三个渲染器都
-共用这个对象，所以 `--format json` 和 `--format md` 永远不会互相矛盾，CI
-脚本也可以直接针对 `severity` 设卡，而不必去抓文本。代价是模型文件略大，以及
-渲染器要写三遍。
+携带 rule id、severity、path、line、evidence、fix 和 detail。五个渲染器
+（终端、Markdown、JSON、HTML、SARIF）共用这个对象，所以 `--format json` 和
+`--format md` 永远不会互相矛盾，CI 脚本也可以直接针对 `severity` 设卡，而不必
+去抓文本。代价是模型文件略大，以及五个只做渲染、不重跑分析的薄渲染器。
 
 **3. 零运行时依赖。** 一个审查工具必须第一天就能在封闭的 CI 容器里跑起来。
 这里所有东西都来自 `re`、`ast`、`subprocess`、`json` 和 `dataclasses`。
@@ -297,10 +338,10 @@ diff-sentinel 刻意不是一个 LLM 评审器。它不改写你的代码，它�
 完整细节见 [docs/ROADMAP.md](docs/ROADMAP.md)。接下来：
 
 1. `.diff-sentinel.toml`，用于覆盖规则严重度和按项目的忽略配置。
-2. SARIF 输出，让 finding 内联显示在 GitHub 的 files-changed 页签里。
+2. 终端渲染器的黄金文件测试（一份真实的终端截图）。
 3. 一个 Go 导入解析器，然后是 Rust，接入同一个图接口。
-4. 终端渲染器的黄金文件测试（一份真实的终端截图）。
-5. 更丰富的迁移分析：按引擎估算锁的持续时间。
+4. 更丰富的迁移分析：按引擎估算锁的持续时间。
+5. 按规则配置分数权重，让项目可以把某条规则设为提示性质。
 
 刻意**没有**做的、并且如实记录在路线图里而不是假装做了的功能：直接往 GitHub
 发评论、monorepo 路径别名解析、全历史密钥扫描。
@@ -316,9 +357,9 @@ diff-sentinel 刻意不是一个 LLM 评审器。它不改写你的代码，它�
 git clone https://github.com/kele-tao/diff-sentinel
 cd diff-sentinel
 pip install -e ".[dev]"
-python -m pytest -q      # 112 tests, offline
+python -m pytest -q      # 139 tests, offline
 ruff check .             # style, line length 100
-python -m coverage run --source=src/diff_sentinel -m pytest -q && python -m coverage report  # 88%
+python -m coverage run --source=src/diff_sentinel -m pytest -q && python -m coverage report  # 89%
 ```
 
 ## 许可证

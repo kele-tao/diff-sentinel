@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diff-sentinel"
-version = "1.0.0"
+version = "1.1.0"
 description = "Static pull-request reviewer: risk classification, missing tests, migration hazards, dependency and secret checks, plus an impact map. No LLM, no tokens, offline."
 readme = "README.md"
 requires-python = ">=3.10"

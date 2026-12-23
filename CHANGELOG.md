@@ -4,6 +4,44 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- `--format html`: a self-contained interactive report. Inline CSS and vanilla
+  JavaScript, no external fonts or requests. The severity tiles are filter
+  buttons, a text box searches rule id, path, line, evidence and fix across every
+  finding, and the score ring, tiles and counter always agree with the other
+  output formats because they render the same `Review` object.
+- `--format sarif`: SARIF 2.1.0 output for GitHub code scanning. One `result`
+  per finding, one `reportingDescriptor` per rule that fired, `ruleIndex`
+  pointing at the descriptor, levels `error` (critical, high), `warning`
+  (medium) and `note` (low, info), plus `properties["security-severity"]` for
+  the GitHub security tab. Diff-wide findings without a file are emitted without
+  `locations`.
+- `examples/verify.py` now also checks both new renderers against the example
+  patch, so the published samples cannot drift.
+
+### Fixed
+
+- `examples/make_patch.py` and `examples/branch_review.py` shared the
+  `.demo-work` scratch directory. Running the CI order (make the patch, then
+  review the branch) made the branch review reuse the patch generator's
+  repository, where the change sits on `main`, so it reported an empty diff.
+  Each script now owns a sub-directory (`.demo-work/patch-repo`,
+  `.demo-work/branch-repo`) and the fixture copier skips `__pycache__`, which
+  also broke the test fixture when a stray `.pyc` sat in `examples/`.
+  CI now asserts the branch review prints the impact map and the verdict, so
+  the regression cannot come back silently.
+
+### Changed
+
+- `docs/sample-review.html` and `docs/sample-review.sarif` are committed next to
+  the Markdown and JSON samples; `docs/screenshot.png` is now a real render of
+  the HTML report and the terminal render moved to `docs/terminal-card.png`.
+- The stray `review.json` that the CI smoke step writes is no longer tracked and
+  is listed in `.gitignore`.
+
 ## [1.0.0] - 2026-02-14
 
 ### Added
@@ -32,4 +70,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Only Python and JavaScript/TypeScript participate in the impact map; other
   languages are still reviewed by the rules, just without dependents.
 
+[1.1.0]: https://github.com/kele-tao/diff-sentinel/releases/tag/v1.1.0
 [1.0.0]: https://github.com/kele-tao/diff-sentinel/releases/tag/v1.0.0

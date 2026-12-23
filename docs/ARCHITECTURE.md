@@ -2,8 +2,8 @@
 
 diff-sentinel is one pass over a parsed diff, a set of pure rule functions, and
 a renderer. There is no plugin system and no AST rewriting: the whole pipeline
-is ~2,800 lines of stdlib Python and every stage is a pure function you can call
-from a REPL.
+is roughly 4,100 lines of stdlib Python and every stage is a pure function you
+can call from a REPL.
 
 ## Pipeline
 
@@ -28,20 +28,25 @@ from a REPL.
           |
           v
     render.render_terminal / render_markdown / render_json
+    htmlreport.render_html / sarif.render_sarif
 
 ## Modules
 
 | module | lines | responsibility |
 | --- | --- | --- |
-| `diffparse.py` | 327 | unified diff parser: hunks, renames, binary, CRLF, quoted paths |
-| `classify.py` | 208 | path classification table: risk area, language, test/doc detection |
-| `rules.py` | 960 | the ten analysers and the 19 finding rules |
-| `imports.py` | 228 | static import graph for Python (ast) and JS/TS (regex) |
-| `review.py` | 115 | pipeline orchestration, ignore prefixes, impact map |
-| `scoring.py` | 56 | penalty table, verdict thresholds, gate messages |
-| `render.py` | 360 | terminal card, Markdown, JSON, GitHub Actions snippet |
-| `cli.py` | 361 | argparse tree, exit codes, error translation |
-| `catalog.py` | 102 | single source of truth for the rule list |
+| `diffparse.py` | 383 | unified diff parser: hunks, renames, binary, CRLF, quoted paths |
+| `classify.py` | 228 | path classification table: risk area, language, test/doc detection |
+| `rules.py` | 1053 | the ten analysers and the 19 finding rules |
+| `imports.py` | 259 | static import graph for Python (ast) and JS/TS (regex) |
+| `review.py` | 130 | pipeline orchestration, ignore prefixes, impact map |
+| `scoring.py` | 68 | penalty table, verdict thresholds, gate messages |
+| `render.py` | 413 | terminal card, Markdown, JSON, GitHub Actions snippet |
+| `htmlreport.py` | 452 | self-contained interactive HTML report (inline CSS and JS) |
+| `sarif.py` | 150 | SARIF 2.1.0 mapping: findings -> results, catalogue -> rules |
+| `cli.py` | 414 | argparse tree, exit codes, error translation, format switch |
+| `catalog.py` | 105 | single source of truth for the rule list |
+| `gitutil.py` | 212 | git plumbing: merge-base ranges, staged diff, PR metadata |
+| `model.py` | 207 | Review, Finding, Severity, penalties shared by every renderer |
 
 ## Why these choices
 
@@ -56,9 +61,15 @@ tested one at a time with a five-line patch and they cannot interfere with each
 other's output.
 
 **Findings are structured, not formatted.** A `Finding` carries rule id,
-severity, path, line, evidence, fix and detail. All three renderers consume the
-same object, so `--format json` and `--format md` can never disagree, and CI
-can gate on fields instead of scraping text.
+severity, path, line, evidence, fix and detail. All five renderers (terminal,
+Markdown, JSON, HTML, SARIF) consume the same object, so `--format json` and
+`--format md` can never disagree, and CI can gate on fields instead of scraping
+text.
+
+**Reports are single files.** The HTML report inlines its CSS and JavaScript and
+references nothing external, so it opens from disk or from a CI artefact; the
+SARIF log maps the same findings onto the code-scanning schema instead of
+re-implementing the analysis. Both renderers are pure functions of `Review`.
 
 **Impact map is breadth-first, capped.** `compute_impact` walks reverse
 edges from every changed module with a depth cap of 8 and keeps at most 40

@@ -58,7 +58,7 @@ def example_patch() -> str:
 def demo_repo(tmp_path: Path) -> Path:
     """A committed copy of examples/repo with the bad second commit on top."""
     work = tmp_path / "demo"
-    shutil.copytree(EXAMPLE_REPO, work)
+    shutil.copytree(EXAMPLE_REPO, work, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     git(work, "init", "-b", "main")
     git(work, "config", "user.email", "test@example.invalid")
     git(work, "config", "user.name", "test")
@@ -66,7 +66,7 @@ def demo_repo(tmp_path: Path) -> Path:
     git(work, "commit", "-m", "chore: seed the demo service")
     git(work, "checkout", "-b", "feature/refresh")
     for source in sorted(EXAMPLE_AFTER.rglob("*")):
-        if source.is_dir():
+        if source.is_dir() or "__pycache__" in source.parts:
             continue
         target = work / source.relative_to(EXAMPLE_AFTER)
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -34,4 +34,7 @@ jobs:
           git diff --exit-code examples/pr.patch
 
       - name: Impact map runs end to end on the fixture repository
-        run: python examples/branch_review.py --plain
+        run: |
+          python examples/branch_review.py --plain | tee branch-review.txt
+          python -c "t = open('branch-review.txt', encoding='utf-8').read(); assert 'impact map' in t and 'do not merge' in t, t[-400:]"
+          rm -f branch-review.txt

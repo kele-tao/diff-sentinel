@@ -58,6 +58,21 @@ def main() -> int:
     review = run(["review", "--patch", str(PATCH), "--format", "md"])
     check(review.stdout.startswith("## diff-sentinel review"), "markdown renderer still works")
 
+    html_report = run(["review", "--patch", str(PATCH), "--format", "html"])
+    check(html_report.stdout.startswith("<!doctype html>"), "html report renderer still works")
+    check(
+        html_report.stdout.count('<article class="finding"') == len(payload["findings"]),
+        "html report still lists every finding",
+    )
+
+    sarif = run(["review", "--patch", str(PATCH), "--format", "sarif"])
+    log = json.loads(sarif.stdout)
+    check(log["version"] == "2.1.0", "sarif log is version 2.1.0")
+    check(
+        len(log["runs"][0]["results"]) == len(payload["findings"]),
+        "sarif log still lists every finding",
+    )
+
     print()
     print("verified " + str(len(payload["findings"])) + " findings from " + PATCH.name)
     return 1 if failures else 0
